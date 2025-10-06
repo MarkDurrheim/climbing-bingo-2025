@@ -106,16 +106,6 @@
       "Place a hex"
     ];
 
-    // Shuffle the bingo items for randomness
-    function shuffle(array) {
-      const arr = array.slice();
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
     // Get state from localStorage
     function getCardState() {
       try {
@@ -131,53 +121,13 @@
       localStorage.setItem('bingoCard2025', JSON.stringify(state));
     }
 
-    // Build the bingo card grid
-    function renderBingoCard() {
+    // Build the bingo card grid with fixed order
+    function renderBingoCardFixedOrder() {
       const cardContainer = document.getElementById('bingo-card');
       cardContainer.innerHTML = '';
-      let items = shuffle(bingoItems);
-      // Center index
-      const centerIndex = 12;
       // Insert the center block
-      items.splice(centerIndex, 0, "Go Wild!!!");
-      // Load checked state
-      let checkedState = getCardState();
-      for (let i = 0; i < 25; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'bingo-cell';
-        cell.dataset.index = i;
-        cell.innerHTML = items[i];
-        if (checkedState[i]) cell.classList.add('checked');
-        if (i === centerIndex) {
-          cell.classList.add('center');
-        } else {
-          cell.addEventListener('click', function() {
-            checkedState[i] = !checkedState[i];
-            saveCardState(checkedState);
-            cell.classList.toggle('checked');
-          });
-        }
-        cardContainer.appendChild(cell);
-      }
-    }
-
-    // On first load, check if we have a saved item order. If not, save it (so grid stays consistent between reloads!)
-    function getOrSetItemOrder() {
-      let order = localStorage.getItem('bingoCard2025-order');
-      if (!order) {
-        let shuffled = shuffle(bingoItems);
-        shuffled.splice(12, 0, "Go Wild!!!");
-        localStorage.setItem('bingoCard2025-order', JSON.stringify(shuffled));
-        return shuffled;
-      }
-      return JSON.parse(order);
-    }
-
-    // Render card with persistent order
-    function renderPersistentBingoCard() {
-      const cardContainer = document.getElementById('bingo-card');
-      cardContainer.innerHTML = '';
-      let items = getOrSetItemOrder();
+      let items = bingoItems.slice();
+      items.splice(12, 0, "Go Wild!!!");
       let checkedState = getCardState();
       for (let i = 0; i < 25; i++) {
         const cell = document.createElement('div');
@@ -188,7 +138,7 @@
         if (i === 12) {
           cell.classList.add('center');
         } else {
-          cell.addEventListener('click', function() {
+          cell.addEventListener('click', function () {
             checkedState[i] = !checkedState[i];
             saveCardState(checkedState);
             cell.classList.toggle('checked');
@@ -198,7 +148,7 @@
       }
     }
 
-    renderPersistentBingoCard();
+    renderBingoCardFixedOrder();
   </script>
 </body>
 </html>
